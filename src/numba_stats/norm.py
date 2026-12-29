@@ -6,7 +6,6 @@ See Also
 scipy.stats.norm: Scipy equivalent.
 """
 
-from math import erf as _erf
 from math import erfc as _erfc
 
 import numpy as np
@@ -40,10 +39,8 @@ def _logpdf1(z: float) -> float:
 def _cdf1(z: float) -> float:
     T = type(z)
     c = T(np.sqrt(0.5))
-    # 1 + erf(z) loses precision in the lower tail, erfc is accurate but slower
-    if z < -2:
-        return T(0.5) * _erfc(-z * c)
-    return T(0.5) * (T(1.0) + _erf(z * c))
+    # 1 + erf(z) loses precision in the lower tail, erfc does not
+    return T(0.5) * _erfc(-z * c)
 
 
 @_jit_pointwise(1, cache=False)  # cannot cache because of _ndtri
