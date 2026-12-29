@@ -31,6 +31,18 @@ def test_cdf(p):
     np.testing.assert_allclose(got, expected)
 
 
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+@pytest.mark.parametrize("p", [0, 0.25, 1])
+@pytest.mark.parametrize("name", ["pmf", "logpmf", "cdf"])
+def test_support(name, p, dtype):
+    k = np.array([-2, -1, 0, 1, 3, 4, -1, 0, 1], dtype=dtype)
+    n = np.array([3, 3, 3, 3, 3, 3, 0, 0, 0], dtype=dtype)
+    got = getattr(binom, name)(k, n, dtype(p))
+    expected = getattr(sc.binom, name)(k.astype(float), n.astype(float), p)
+    assert got.dtype == dtype
+    np.testing.assert_allclose(got, expected, rtol=5 * np.finfo(dtype).eps)
+
+
 @pytest.mark.parametrize("n", np.arange(0, 10, 2))
 @pytest.mark.parametrize("p", np.linspace(0, 1, 5))
 def test_rvs(n, p):
