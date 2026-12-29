@@ -42,7 +42,7 @@ def _cdf(k: np.ndarray, mu: float) -> np.ndarray:
     T = type(mu)
     r = np.empty(len(k), T)
     for i in _prange(len(r)):
-        r[i] = _gammaincc(k[i] + T(1), mu)
+        r[i] = T(0) if k[i] < 0 else _gammaincc(k[i] + T(1), mu)
     return r
 
 
