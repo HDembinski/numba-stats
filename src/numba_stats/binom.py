@@ -32,6 +32,9 @@ def _logpmf(k: np.ndarray, n: np.ndarray, p: float) -> np.ndarray:
     r = np.empty(len(k), T)
     one = T(1)
     for i in _prange(len(r)):
+        if k[i] < 0 or k[i] > n[i]:
+            r[i] = -np.inf
+            continue
         combiln = _lgamma(n[i] + one) - (
             _lgamma(k[i] + one) + _lgamma(n[i] - k[i] + one)
         )
@@ -50,9 +53,9 @@ def _cdf(k: np.ndarray, n: np.ndarray, p: float) -> np.ndarray:
     r = np.empty(len(k), T)
     one = T(1)
     for i in _prange(len(r)):
-        if k[i] == n[i]:
-            r[i] = 1
-        elif p == 0:
+        if k[i] < 0:
+            r[i] = 0
+        elif k[i] >= n[i] or p == 0:
             r[i] = 1
         elif p == 1:
             r[i] = 0
